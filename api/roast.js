@@ -23,6 +23,7 @@
 const UPSTREAM_BASE = "https://addy-chatgpt-api.vercel.app/";
 const UPSTREAM_TIMEOUT_MS = 25000; // stay under Vercel function limits
 const MAX_INPUT_CHARS = 2000;
+const MAX_REPLY_CHARS = 280; // hard cap — roast kabhi lamba nahi hona chahiye (mini roast)
 
 /* ------------------------------------------------------------------ */
 /* Roast-mode instructions sent to the upstream ChatGPT API            */
@@ -35,7 +36,7 @@ Rules:
 3. User ne jis language mein message bheja hai, bilkul USI language mein jawab de: English message -> English roast (thodi Hinglish gaali mix kar sakta hai), Hindi/Devanagari message -> pure Hindi (Devanagari) roast, Hinglish message -> Hinglish roast.
 4. Seedha aur bold bolto — kuch bhi hide mat karo, muh pe boldo. Roast ko uske message pe specific banao, generic copy-paste jaisa na lage.
 5. Emojis use kar sakta hai (💀🔥😭).
-6. 2-5 line ka roast, aur end mein ek chhoti si extra savage punchline.
+6. Roast HAMESHA MINI (chhota) rakho — sirf 1 line, max ~180 characters. Ek hi baar mein sabse kadak line maar ke bas kar. Lambi essay, 2-5 line wala roast, ya alag se punchline mat likhna — sirf ek chhota sa kadak punch do.
 
 Bilkul MANA hai: sexual ya explicit content, kisi bhi community/religion/caste/gender ke against hate speech ya slurs, threats of violence, aur kisi ki personal information dena.`;
 
@@ -79,7 +80,26 @@ export function detectLanguage(text) {
 
 /** Build the prompt we send upstream (instructions + user message). */
 function buildPrompt(text) {
-  return `${ROAST_INSTRUCTIONS}\n\n---\nUser ka message: "${text}"\nAb ispar full roast maar, usi language mein jisme message aaya hai.`;
+  return `${ROAST_INSTRUCTIONS}\n\n---\nUser ka message: "${text}"\nAb ispar ek chhota MINI roast maar (sirf 1 line, max 180 characters), usi language mein jisme message aaya hai.`;
+}
+
+/**
+ * Hard cap on reply length — model kabhi-kabhi phir bhi lamba likh deta hai,
+ * to roast ko mini rakhne ke liye yahan bhi trim kar dete hain.
+ */
+export function shortenReply(reply) {
+  const r = String(reply || "").replace(/\s+/g, " ").trim();
+  if (r.length <= MAX_REPLY_CHARS) return r;
+  const window = r.slice(0, MAX_REPLY_CHARS);
+  const boundary = Math.max(
+    window.lastIndexOf(". "),
+    window.lastIndexOf("! "),
+    window.lastIndexOf("? "),
+    window.lastIndexOf("। ")
+  );
+  if (boundary > 40) return window.slice(0, boundary + 1).trim();
+  const lastSpace = window.lastIndexOf(" ");
+  return (lastSpace > 40 ? window.slice(0, lastSpace) : window).trim() + "…";
 }
 
 /** Recursively pull the reply string out of a JSON-ish upstream payload. */
@@ -234,12 +254,12 @@ export default async function handler(req, res) {
   let reply = "";
   let source = "addy-chatgpt-api";
   try {
-    reply = await askUpstream(buildPrompt(text));
+    reply = shortenReply(await askUpstream(buildPrompt(text)));
   } catch {
     reply = ""; // upstream unreachable / timed out -> fallback below
   }
   if (!reply) {
-    reply = pickFallback(language);
+    reply = shortenReply(pickFallback(language));
     source = "fallback";
   }
 

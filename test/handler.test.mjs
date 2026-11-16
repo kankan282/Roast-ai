@@ -18,7 +18,7 @@ globalThis.fetch = async (url) => {
   return { ok: true, status: 200, text: async () => body };
 };
 
-const { default: handler, detectLanguage } = await import("../api/roast.js");
+const { default: handler, detectLanguage, shortenReply } = await import("../api/roast.js");
 
 function mockRes() {
   const res = {
@@ -74,6 +74,7 @@ assert.ok(json.reply.length > 10);
 assert.equal(json.source, "addy-chatgpt-api");
 assert.ok(upstreamCalls[0].startsWith("https://addy-chatgpt-api.vercel.app/?text="));
 assert.match(decodeURIComponent(upstreamCalls[0]), /Roast AI/); // roast instructions baked in
+assert.match(decodeURIComponent(upstreamCalls[0]), /MINI|mini|180 characters/); // mini-roast rule baked in
 console.log("✓ GET + roast prompt forwarding");
 
 /* ---- GET, JSON-shaped upstream ---- */
@@ -82,6 +83,26 @@ res = await call("GET", "/api/roast?text=hello");
 json = JSON.parse(res.body);
 assert.match(json.reply, /ullu/);
 console.log("✓ JSON upstream parsing");
+
+/* ---- lambi reply ko mini karna (hard cap) ---- */
+const longRoast =
+  "Bhai tu itna boring message bhejta hai ki mera reply padhte hi ChatGPT ne resignation de diya. " +
+  "Tera intellect dekhke to ullu bhi degree leke aa jaaye. " +
+  "Dictionary ne teri aukaat dekh ke apna cover badal liya. " +
+  "Spam folder bhi tera message dekh ke sharminda ho gaya. " +
+  "Weighing scale ne bhi kaha bhai maaf kar, itna weight nahi utha sakta. 💀";
+upstreamBehavior = async () => longRoast;
+res = await call("GET", "/api/roast?text=hello");
+json = JSON.parse(res.body);
+assert.ok(json.reply.length <= 280, `reply should be <= 280 chars, got ${json.reply.length}`);
+assert.ok(json.reply.length < longRoast.length);
+console.log("✓ long reply shortened (mini roast)");
+
+/* ---- shortenReply helper ---- */
+assert.equal(shortenReply("  chhota   roast  "), "chhota roast");
+assert.equal(shortenReply("x".repeat(500)).length <= 281, true);
+assert.ok(shortenReply("x".repeat(500)).endsWith("…"));
+console.log("✓ shortenReply helper");
 
 /* ---- GET with format=text ---- */
 upstreamBehavior = async () => "Seedha roast, no JSON";
