@@ -1,6 +1,6 @@
 # 🔥 Roast AI — Free Roast API (Vercel-ready)
 
-Free API: **kuch bhi message bhejo, jawab ek akdam kadak roast milega** — bilkul **usi language mein** jisme aapne message bheja (English / Hinglish / Hindi).
+Free API: **kuch bhi message bhejo, jawab ek akdam kadak MINI roast milega** — sirf **1 line** (max ~180 chars), bilkul **usi language mein** jisme aapne message bheja (English / Hinglish / Hindi). Lambi essay nahi — hamesha chhota, tight aur kadak.
 
 Ye API aapki di hui free ChatGPT API ko use karta hai:
 
@@ -46,6 +46,10 @@ curl "https://YOUR-DOMAIN.vercel.app/api/roast?text=mera%20weight%20badh%20raha%
 ```
 
 `format=text` ke saath sirf roast reply milti hai (plain text) — chatbot / WhatsApp bot integration ke liye best.
+
+## ✂️ Mini roast guarantee
+
+Har reply **sirf 1 line / max ~180 characters** ka hota hai. Prompt mein strict instruction hoti hai, aur code mein bhi ek hard cap (`MAX_REPLY_CHARS = 280`) hai — agar upstream model phir bhi lamba likh de, to reply auto-trim ho jaati hai. API kabhi lambi essay nahi deti.
 
 ## 🧠 Language matching
 
