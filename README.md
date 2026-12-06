@@ -18,12 +18,12 @@ Python 3.11 · Pyrofork · PyTgCalls 3.x · FFmpeg · MongoDB · Railway-ready D
 - 🎵 Reply to any Telegram audio/voice message with `/play`
 - 🔄 Accepts both **Pyrogram/Pyrofork** and **Telethon** session strings (auto-converted offline)
 - 👑 Owner desk for **Botastra (`@Botastra`)** — stats, broadcast, DB cleanup, redacted `/logs`
-- 🚂 Root-level `Dockerfile` + `railway.json` — all settings hardcoded in `config.py`
+- 🚂 Root-level `Dockerfile` + `railway.json` — owner branding in `config.py`, secrets via env vars
 
 ## 🚀 Deploy on Railway
 1. Railway → **New Project → Deploy from GitHub repo** → select this repo & branch `arena/43788060-roast-ai`.
 2. Keep **Root Directory `/`**, **1 replica**, Serverless/sleeping **OFF**.
-3. Attach a Volume at **`/data`** and deploy. Wait for `All systems ready · SANA X MUSIC` in logs.
+3. Add Variables `BOT_TOKEN`, `API_HASH`, `MONGO_URL`, `STRING_SESSION`, attach a Volume at **`/data`**, and deploy. Wait for `All systems ready · SANA X MUSIC` in logs.
 
 📖 Full Hinglish guide & BotFather commands: **[SETUP_GUIDE.md](SETUP_GUIDE.md)** · Railway notes: **[RAILWAY.md](RAILWAY.md)**
 
