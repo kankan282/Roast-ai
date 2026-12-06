@@ -14,8 +14,11 @@ def card(title, body, note=''):
 
 def home(name, owner=False):
     if owner:
-        return card(f'♛ Welcome back, Boss',
-                    f'<blockquote>👑 Owner of {STYLED_NAME}\nYour room. Your signature sound.</blockquote>\n\n'
+        from helpers.identity import owner_display_name, owner_username
+        uname = owner_username()
+        owner_line = f'👑 {escape(owner_display_name())}' + (f' ({escape(uname)})' if uname else '') + f' · Owner of {STYLED_NAME}'
+        return card(f'♛ Welcome back, {owner_display_name()}',
+                    f'<blockquote>{owner_line}\nYour room. Your signature sound.</blockquote>\n\n'
                     'Your listening room is ready. Choose a track or open your private owner desk.',
                     f'<b>Version</b> · {VERSION}\n<b>Your next selection</b> · <code>/play song name</code>')
     return card(STYLED_NAME, '<blockquote>🎧 Your people. Your music. Your moment.</blockquote>\n\n'

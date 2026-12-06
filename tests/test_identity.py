@@ -28,7 +28,7 @@ class IdentityTests(unittest.IsolatedAsyncioTestCase):
         for text in (home('SANA X MUSIC', owner=True), track_card(track)):
             parsed = await HTML(None).parse(text)
             self.assertLess(len(parsed['message'].encode('utf-16-le')) // 2, 1024)
-            self.assertTrue('Welcome back, Boss' in parsed['message'] or '♛ Sana Boss' in parsed['message'])
+            self.assertTrue('Welcome back,' in parsed['message'] or '♛ Sana Boss' in parsed['message'])
 
     def test_support_buttons_hidden_when_unset(self):
         keyboard = home_buttons('sanamusicbot', '', owner=False, channel='')

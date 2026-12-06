@@ -32,6 +32,10 @@ class DiagnosticsTests(unittest.TestCase):
         self.assertNotIn('hardcodedhash999', out)
         self.assertNotIn('hardcodedsession999', out)
         self.assertNotIn('HARDCODEDSECRETTOKENVALUE', out)
+        fake_long = NS(Config=NS(BOT_TOKEN='', API_HASH='', STRING_SESSION='',
+                                 MONGO_URL='mongodb+srv://user:secretpass99@cluster.example/db'))
+        with patch.dict(sys.modules, {'config': fake_long}):
+            self.assertNotIn('secretpass99', d.redact('auth failed for secretpass99'))
 
 class LogsAccessTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):

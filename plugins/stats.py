@@ -14,7 +14,7 @@ async def stats_screen():
     text = card('Owner’s observatory',
                 f'<blockquote>Uptime · {uptime()}\nAudio rooms · {len(active_audio_chats)}\nVideo rooms · {len(active_video_chats)}</blockquote>\n'
                 f'<b>Groups</b> · {len(await get_chat_ids())}\n<b>Listeners</b> · {len(await get_user_ids())}',
-                f'<i>♛ 𝐒𝐀𝐍𝐀 ✘ 𝐌𝐔𝐒𝐈𝐂 · Private owner desk</i>')
+                f'<i>♛ {Config.OWNER_NAME} ({Config.OWNER_USERNAME}) · 𝐒𝐀𝐍𝐀 ✘ 𝐌𝐔𝐒𝐈𝐂 Owner Desk</i>')
     keyboard = InlineKeyboardMarkup([
         [InlineKeyboardButton('↻ Refresh', callback_data='sana_stats'), InlineKeyboardButton('‹ Guide', callback_data='sana_help')],
     ])

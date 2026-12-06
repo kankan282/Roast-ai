@@ -4,6 +4,9 @@ from pyrogram import Client
 from pytgcalls import PyTgCalls
 from pytgcalls.types import Call as GC, GroupCallConfig
 from config import Config
+from helpers.session_convert import normalize_session_string
+
+SESSION_STRING = normalize_session_string(Config.STRING_SESSION, Config.API_ID)
 
 class AssistantClient(Client):
     def __init__(self):
@@ -11,7 +14,7 @@ class AssistantClient(Client):
             "SanaAssistant",
             api_id=Config.API_ID,
             api_hash=Config.API_HASH,
-            session_string=Config.STRING_SESSION,
+            session_string=SESSION_STRING,
             no_updates=True,
         )
         self.name = None
@@ -65,7 +68,7 @@ class VoiceClient:
             "SanaVoicePlayer",
             api_id=Config.API_ID,
             api_hash=Config.API_HASH,
-            session_string=Config.STRING_SESSION,
+            session_string=SESSION_STRING,
             no_updates=False,
         )
         self.vcbot = PyTgCalls(self.userbot, cache_duration=100)
