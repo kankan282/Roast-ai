@@ -9,7 +9,7 @@ if os.path.exists("Config.env"):
 
 # ╔══════════════════════════════════════════════════════════════════════╗
 # ║                 𝐒𝐀𝐍𝐀 ✘ 𝐌𝐔𝐒𝐈𝐂  —  HARDCODED SETTINGS                 ║
-# ║  Sabhi required values neeche hardcoded hain — direct deploy ready.  ║
+# ║  Secrets Railway Variables (env) se aate hain; IDs neeche set hain.     ║
 # ╚══════════════════════════════════════════════════════════════════════╝
 
 API_ID = 27927621
@@ -21,9 +21,8 @@ OWNER_USERNAME = "@Botastra"
 
 MONGO_URL = os.environ.get("MONGO_URL", "")  # Set in Railway Variables
 
-# Tumhara diya hua Telethon session (DC 5) Pyrogram/Pyrofork v2 format mein
-# convert karke dala gaya hai — auth_key bilkul same hai. Telethon string
-# yahan paste karoge toh bhi helpers/session_convert.py auto-convert karega.
+# Telethon (1...) aur Pyrogram (BQ...) dono session strings chalte hain —
+# helpers/session_convert.py startup par Telethon ko auto-convert karta hai.
 STRING_SESSION = os.environ.get("STRING_SESSION", "")  # Set in Railway Variables (Pyrogram ya Telethon dono chalega)
 
 # ── 🟢 OPTIONAL: Apne hisaab se badal sakte ho ──────────────────────────
