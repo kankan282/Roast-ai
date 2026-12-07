@@ -13,13 +13,13 @@ if os.path.exists("Config.env"):
 # ╚══════════════════════════════════════════════════════════════════════╝
 
 API_ID = 27927621
-API_HASH = os.environ.get("API_HASH", "")  # Set in Railway Variables (repo public hone par secret mat rakho)
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "")  # Set in Railway Variables
+API_HASH = os.environ.get("API_HASH", "215cf515816dd24024bc85b4873afac3")  # Set in Railway Variables (repo public hone par secret mat rakho)
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "9215188472:AAFbcCY1L2eUDA-Ha2v8GYhwR3KdOlC0bo4")  # Set in Railway Variables
 OWNER_ID = 8954471152
 OWNER_NAME = "Botastra"
 OWNER_USERNAME = "@Botastra"
 
-MONGO_URL = os.environ.get("MONGO_URL", "")  # Set in Railway Variables
+MONGO_URL = os.environ.get("MONGO_URL", "mongodb+srv://wpmandi:<kankan28>@cluster0.eiuktwp.mongodb.net/")  # Set in Railway Variables
 
 # Telethon (1...) aur Pyrogram (BQ...) dono session strings chalte hain —
 # helpers/session_convert.py startup par Telethon ko auto-convert karta hai.
