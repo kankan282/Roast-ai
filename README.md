@@ -21,7 +21,7 @@ Python 3.11 · Pyrofork · PyTgCalls 3.x · FFmpeg · MongoDB · Railway-ready D
 - 🚂 Root-level `Dockerfile` + `railway.json` — owner branding in `config.py`, secrets via env vars
 
 ## 🚀 Deploy on Railway
-1. Railway → **New Project → Deploy from GitHub repo** → select this repo & branch `arena/43788060-roast-ai`.
+1. Railway → **New Project → Deploy from GitHub repo** → select this repo (`main` branch).
 2. Keep **Root Directory `/`**, **1 replica**, Serverless/sleeping **OFF**.
 3. Add Variables `BOT_TOKEN`, `API_HASH`, `MONGO_URL`, `STRING_SESSION`, attach a Volume at **`/data`**, and deploy. Wait for `All systems ready · SANA X MUSIC` in logs.
 

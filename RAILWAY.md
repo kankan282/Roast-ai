@@ -12,7 +12,7 @@ SANA X MUSIC runs as a background worker from the **repository root**. The root 
 
 ## Deploy steps
 1. Railway → **New Project** → **Deploy from GitHub repo** → `kankan282/Roast-ai`.
-2. **Settings → Source:** Branch `arena/43788060-roast-ai` (or `main` after merging), **Root Directory `/`**.
+2. **Settings → Source:** Branch `main`, **Root Directory `/`**.
 3. **Variables:** add `BOT_TOKEN`, `API_HASH`, `MONGO_URL`, `STRING_SESSION`.
 4. **Settings → Volumes:** attach a Volume at **`/data`** (the image sets `SESSION_DIR=/data` so the bot session survives redeploys; do not mount at `/app`).
 5. **Settings → Deploy:** **1 replica**, disable **Serverless / App Sleeping**, leave Start Command at Docker default and HTTP healthcheck blank. **No public domain needed.**

@@ -15,7 +15,7 @@ Yeh repo ab **100% SANA X MUSIC** hai — saare bot files repo ke **root (`/`)**
 
 1. **[Railway](https://railway.com)** → **New Project** → **Deploy from GitHub repo** → **`kankan282/Roast-ai`** select karo.
 2. Service → **Settings → Source**:
-   - **Branch:** `arena/43788060-roast-ai` *(ya PR merge karne ke baad `main`)*
+   - **Branch:** `main`
    - **Root Directory:** `/` *(default hi rehne do — sab files root mein hain)*
    - **Replicas:** `1` · **Serverless / App Sleeping:** `OFF`
 3. Service → **Variables** → yeh 4 add karo: `BOT_TOKEN`, `API_HASH`, `MONGO_URL`, `STRING_SESSION`.
