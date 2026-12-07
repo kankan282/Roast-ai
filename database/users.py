@@ -1,8 +1,5 @@
-from motor.motor_asyncio import AsyncIOMotorClient
-from config import Config
+from database.client import mongo_client, database
 
-mongo_client = AsyncIOMotorClient(Config.MONGO_URL or "mongodb://127.0.0.1:27017")
-database = mongo_client[Config.DB_NAME]
 users_collection = database.users
 
 async def user_exists(_uid: int) -> bool:

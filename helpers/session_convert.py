@@ -12,10 +12,20 @@ import base64
 import struct
 
 PYRO_FORMAT = ">BI?256sQ?"
+PYRO_OLD_32 = ">B?256sI?"
+PYRO_OLD_64 = ">B?256sQ?"
+
+
+def _clean_session(value: str) -> str:
+    text = "".join(str(value or "").split())
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in ("'", '"'):
+        text = "".join(text[1:-1].split())
+    return text
 
 
 def is_telethon_session(value: str) -> bool:
-    if not isinstance(value, str) or not value.startswith("1") or len(value) < 300:
+    value = _clean_session(value)
+    if not value.startswith("1") or len(value) < 300:
         return False
     try:
         raw = base64.urlsafe_b64decode(value[1:] + "=" * (-len(value[1:]) % 4))
@@ -25,6 +35,7 @@ def is_telethon_session(value: str) -> bool:
 
 
 def telethon_to_pyrogram(session_string: str, api_id: int) -> str:
+    session_string = _clean_session(session_string)
     if not session_string or not session_string.startswith("1"):
         raise ValueError("Not a Telethon v1 StringSession")
     try:
@@ -45,8 +56,32 @@ def telethon_to_pyrogram(session_string: str, api_id: int) -> str:
     return base64.urlsafe_b64encode(packed).decode("ascii").rstrip("=")
 
 
+def validate_pyrogram_session(session_string: str) -> str:
+    """Validate that a non-empty Pyrofork/Pyrogram session string unpacks cleanly."""
+    value = _clean_session(session_string)
+    if not value:
+        return ""
+    try:
+        raw = base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
+        if len(value) == 351:
+            dc_id, _, auth_key, _, _ = struct.unpack(PYRO_OLD_32, raw)
+        elif len(value) == 356:
+            dc_id, _, auth_key, _, _ = struct.unpack(PYRO_OLD_64, raw)
+        else:
+            dc_id, _, _, auth_key, _, _ = struct.unpack(PYRO_FORMAT, raw)
+    except Exception as exc:
+        raise ValueError(
+            "Invalid STRING_SESSION format. Provide a valid Pyrogram/Pyrofork or Telethon v1 session string."
+        ) from exc
+    if not 1 <= dc_id <= 5 or not any(auth_key):
+        raise ValueError("STRING_SESSION contains an invalid DC ID or empty auth key.")
+    return value
+
+
 def normalize_session_string(session_string: str, api_id: int) -> str:
-    value = (session_string or "").strip()
+    value = _clean_session(session_string)
+    if not value:
+        return ""
     if is_telethon_session(value):
         return telethon_to_pyrogram(value, api_id)
-    return value
+    return validate_pyrogram_session(value)

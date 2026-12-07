@@ -9,14 +9,17 @@ from database.users import users_collection, get_user_ids
 
 @bot.on_message(filters.command("dbstats") & filters.user(Config.OWNER_ID) & filters.private)
 async def _db_stats_cmd(_c, _m):
-    users = await users_collection.count_documents({})
-    chats = await chats_collection.count_documents({})
+    try:
+        users = await users_collection.count_documents({})
+        chats = await chats_collection.count_documents({})
 
-    # Calculate total songs played
-    pipeline = [{"$group": {"_id": None, "total": {"$sum": "$played"}}}]
-    cursor = users_collection.aggregate(pipeline)
-    res = await cursor.to_list(length=1)
-    total_played = res[0]["total"] if res else 0
+        # Calculate total songs played
+        pipeline = [{"$group": {"_id": None, "total": {"$sum": "$played"}}}]
+        cursor = users_collection.aggregate(pipeline)
+        res = await cursor.to_list(length=1)
+        total_played = res[0]["total"] if res else 0
+    except Exception:
+        return await owner_reply(_m, "**⚠️ Database unavailable.** Check `MONGO_URL` and MongoDB Atlas IP access (`0.0.0.0/0`).")
 
     await owner_reply(_m,
         f"**🗄 Database Stats**\n\n"
@@ -29,7 +32,10 @@ async def _db_stats_cmd(_c, _m):
 async def _clean_groups_cmd(_c, _m):
     _aux = await owner_reply(_m, "🔎 **Cleaning Group Database...**\n*(Checking Admin status)*")
 
-    all_chats = await get_chat_ids()
+    try:
+        all_chats = await get_chat_ids()
+    except Exception:
+        return await owner_edit(_aux, "**⚠️ Database unavailable.** Check `MONGO_URL` and MongoDB Atlas IP access (`0.0.0.0/0`).")
     total = len(all_chats)
     deleted = 0
     checked = 0
@@ -62,7 +68,10 @@ async def _clean_groups_cmd(_c, _m):
 async def _clean_users_cmd(_c, _m):
     _aux = await owner_reply(_m, "🧹 **Cleaning User Database...**")
 
-    all_users = await get_user_ids()
+    try:
+        all_users = await get_user_ids()
+    except Exception:
+        return await owner_edit(_aux, "**⚠️ Database unavailable.** Check `MONGO_URL` and MongoDB Atlas IP access (`0.0.0.0/0`).")
     deleted = 0
     checked = 0
 
@@ -90,10 +99,13 @@ async def _clean_users_cmd(_c, _m):
 @bot.on_message(filters.command("top") & filters.user(Config.OWNER_ID) & filters.private)
 async def _top_players(_c, _m):
     top_players = ""
-    async for user in users_collection.find().sort("played", -1).limit(10):
-        name = user.get("name", "Unknown")
-        played = user.get("played", 0)
-        top_players += f"👤 {name}: `{played} songs`\n"
+    try:
+        async for user in users_collection.find().sort("played", -1).limit(10):
+            name = user.get("name", "Unknown")
+            played = user.get("played", 0)
+            top_players += f"👤 {name}: `{played} songs`\n"
+    except Exception:
+        return await owner_reply(_m, "**⚠️ Database unavailable.** Check `MONGO_URL` and MongoDB Atlas IP access (`0.0.0.0/0`).")
 
     await owner_reply(_m, f"**🏆 Top 10 Listeners**\n\n{top_players if top_players else 'No data.'}")
 

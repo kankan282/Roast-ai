@@ -25,10 +25,13 @@ async def _bcast_cmd(_c, _m):
     _aux = await owner_reply(_m, f"**⏳ Fetching {target} from database...**")
 
     # Fetch IDs from your database
-    if target == "users":
-        chats = await get_user_ids()
-    else:
-        chats = await get_chat_ids()
+    try:
+        if target == "users":
+            chats = await get_user_ids()
+        else:
+            chats = await get_chat_ids()
+    except Exception:
+        return await owner_edit(_aux, "**⚠️ Database unavailable.** Check `MONGO_URL` and MongoDB Atlas IP access (`0.0.0.0/0`).")
 
     total_chats = len(chats)
     if total_chats == 0:

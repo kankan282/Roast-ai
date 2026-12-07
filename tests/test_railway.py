@@ -68,10 +68,24 @@ class DockerContextAndRailwayConfigTests(unittest.TestCase):
                 included = [f for f in files if not _dockerignore_excludes(f, dockerignore)]
                 self.assertTrue(included, f'All files in Dockerfile COPY directory "{src}" are excluded by .dockerignore!')
 
-    def test_railway_json_points_to_existing_dockerfile(self):
+    def test_railway_json_points_to_existing_dockerfile_with_typed_deploy_fields(self):
         cfg = json.loads((ROOT / 'railway.json').read_text(encoding='utf-8'))
         self.assertEqual(cfg['build']['builder'], 'DOCKERFILE')
         self.assertTrue((ROOT / cfg['build']['dockerfilePath']).is_file())
+        deploy = cfg['deploy']
+        self.assertIsInstance(deploy['overlapSeconds'], int)
+        self.assertEqual(deploy['overlapSeconds'], 0)
+        self.assertIsInstance(deploy['drainingSeconds'], int)
+        self.assertEqual(deploy['numReplicas'], 1)
+        self.assertFalse(deploy['sleepApplication'])
+
+    def test_single_shared_mtproto_userbot_prevents_duplicate_session_races(self):
+        import asyncio
+        from core.clients import assistant, voice
+        asyncio.get_event_loop().run_until_complete(asyncio.sleep(0))
+        self.assertIs(assistant._client, voice.userbot)
+        self.assertFalse(voice.userbot.no_updates)
+        self.assertTrue(voice.userbot.in_memory)
 
     def test_mongo_url_angle_brackets_and_special_chars_normalized(self):
         self.assertEqual(

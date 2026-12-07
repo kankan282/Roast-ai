@@ -20,10 +20,10 @@ Python 3.11 · Pyrofork · PyTgCalls 3.x · FFmpeg · MongoDB · Railway-ready D
 - 👑 Owner desk for **Botastra (`@Botastra`)** — stats, broadcast, DB cleanup, redacted `/logs`
 - 🚂 Root-level `Dockerfile` + `railway.json` — owner branding in `config.py`, secrets via env vars
 
-## 🚀 Deploy on Railway
-1. Railway → **New Project → Deploy from GitHub repo** → select this repo (`main` branch).
-2. Keep **Root Directory `/`**, **1 replica**, Serverless/sleeping **OFF**.
-3. Add Variables `BOT_TOKEN`, `API_HASH`, `MONGO_URL`, `STRING_SESSION`, attach a Volume at **`/data`**, and deploy. Wait for `All systems ready · SANA X MUSIC` in logs.
+## 🚀 1-Click Deploy on Railway
+1. Railway → **New Project → Deploy from GitHub repo** → select `kankan282/Roast-ai` (`main` branch).
+2. `railway.json` + `Dockerfile` automatically configure **Root Directory `/`**, **1 replica**, **App Sleeping OFF**, and zero-overlap session handoff.
+3. Optional overrides via Railway Variables (`BOT_TOKEN`, `API_HASH`, `MONGO_URL`, `STRING_SESSION`), optional Volume at **`/data`**, and deploy. Wait for `All systems ready · SANA X MUSIC` in logs.
 
 📖 Full Hinglish guide & BotFather commands: **[SETUP_GUIDE.md](SETUP_GUIDE.md)** · Railway notes: **[RAILWAY.md](RAILWAY.md)**
 
