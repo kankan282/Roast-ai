@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 import re
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +25,16 @@ def _configured_secrets():
                 secrets.append(str(value))
     except Exception:
         pass
+    # Also redact passwords embedded inside connection URIs (e.g. mongodb+srv://user:pass@host).
+    for value in list(secrets):
+        if '://' in value and '@' in value:
+            try:
+                password = urlsplit(value).password
+                if password and len(password) >= 4:
+                    secrets.append(password)
+                    secrets.append(quote(password, safe=''))
+            except ValueError:
+                pass
     return secrets
 
 

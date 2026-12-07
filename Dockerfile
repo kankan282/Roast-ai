@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certi
 COPY --from=builder /wheels /wheels
 COPY requirements.txt .
 RUN pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt && pip check && rm -rf /wheels
-COPY main.py config.py VERSION ./
+COPY main.py config.py genstring.py VERSION ./
 COPY core/ core/
 COPY database/ database/
 COPY helpers/ helpers/

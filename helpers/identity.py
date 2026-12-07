@@ -28,8 +28,20 @@ def selection_name(user):
     return f'@{user.username}' if user.username else user.first_name
 
 
+def owner_username():
+    try:
+        from config import Config
+        return str(getattr(Config, 'OWNER_USERNAME', '') or '').strip()[:40]
+    except Exception:
+        return ''
+
+
 def owner_note(user):
-    return f'<i>♛ {escape(owner_display_name(user))} · 𝐒𝐀𝐍𝐀 ✘ 𝐌𝐔𝐒𝐈𝐂 Owner</i>' if is_owner(user) else ''
+    if not is_owner(user):
+        return ''
+    uname = owner_username()
+    suffix = f' ({escape(uname)})' if uname else ''
+    return f'<i>♛ {escape(owner_display_name(user))}{suffix} · 𝐒𝐀𝐍𝐀 ✘ 𝐌𝐔𝐒𝐈𝐂 Owner</i>'
 
 
 def owner_text(text):

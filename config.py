@@ -9,25 +9,26 @@ if os.path.exists("Config.env"):
 
 # ╔══════════════════════════════════════════════════════════════════════╗
 # ║                 𝐒𝐀𝐍𝐀 ✘ 𝐌𝐔𝐒𝐈𝐂  —  HARDCODED SETTINGS                 ║
-# ║  BOT_TOKEN aur OWNER_ID pehle se set hain.                           ║
-# ║  Neeche wali 4 values (API_ID, API_HASH, STRING_SESSION, MONGO_URL)  ║
-# ║  bina bhare bot start nahi hoga — inhe yahin paste kar do.           ║
+# ║  Secrets Railway Variables (env) se aate hain; IDs neeche set hain.     ║
 # ╚══════════════════════════════════════════════════════════════════════╝
 
-BOT_TOKEN = "9215188472:AAFbcCY1L2eUDA-Ha2v8GYhwR3KdOlC0bo4"
+API_ID = 27927621
+API_HASH = os.environ.get("API_HASH", "")  # Set in Railway Variables (repo public hone par secret mat rakho)
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "")  # Set in Railway Variables
 OWNER_ID = 8954471152
+OWNER_NAME = "Botastra"
+OWNER_USERNAME = "@Botastra"
 
-# ── 🔴 REQUIRED: Ye 4 values abhi khali hain — yahan fill karo ──────────
-API_ID = 0                  # https://my.telegram.org/apps se (sirf numbers, e.g. 12345678)
-API_HASH = ""               # https://my.telegram.org/apps se
-STRING_SESSION = ""         # Assistant account ka session: `python genstring.py` chalao
-MONGO_URL = ""              # MongoDB Atlas URL: mongodb+srv://user:pass@cluster.mongodb.net/
+MONGO_URL = os.environ.get("MONGO_URL", "")  # Set in Railway Variables
+
+# Telethon (1...) aur Pyrogram (BQ...) dono session strings chalte hain —
+# helpers/session_convert.py startup par Telethon ko auto-convert karta hai.
+STRING_SESSION = os.environ.get("STRING_SESSION", "")  # Set in Railway Variables (Pyrogram ya Telethon dono chalega)
 
 # ── 🟢 OPTIONAL: Apne hisaab se badal sakte ho ──────────────────────────
 LOG_GROUP_ID = 0            # Private log group ka ID (-100...), warna 0 rehne do
 SUPPORT_GROUP = ""          # e.g. "https://t.me/YourSupportGroup" (khali = button hidden)
 SUPPORT_CHANNEL = ""        # e.g. "https://t.me/YourChannel" (khali = button hidden)
-OWNER_NAME = "Boss"         # Agar Telegram naam na mile toh yeh label dikhega
 DB_NAME = "SanaXMusic"      # MongoDB database name
 
 
@@ -56,6 +57,7 @@ class Config:
     SUPPORT_GROUP = os.getenv("SUPPORT_GROUP", SUPPORT_GROUP).strip()
     SUPPORT_CHANNEL = os.getenv("SUPPORT_CHANNEL", SUPPORT_CHANNEL).strip()
     OWNER_NAME = os.getenv("OWNER_NAME", OWNER_NAME).strip() or "Boss"
+    OWNER_USERNAME = os.getenv("OWNER_USERNAME", OWNER_USERNAME).strip()
     DB_NAME = os.getenv("DB_NAME", DB_NAME).strip() or "SanaXMusic"
 
     if MUSIC_QUALITY not in (96, 160, 320):
@@ -73,15 +75,4 @@ class Config:
             return
         print(f"\n{STYLED_NAME} ({BOT_NAME}) — Configuration Incomplete!\n")
         print("Ye values config.py mein missing hain: " + ", ".join(missing) + "\n")
-        hints = {
-            "API_ID": "https://my.telegram.org/apps → API_ID (numbers) config.py mein daalo",
-            "API_HASH": "https://my.telegram.org/apps → API_HASH config.py mein daalo",
-            "BOT_TOKEN": "@BotFather se BOT_TOKEN lo",
-            "STRING_SESSION": "Terminal mein `python genstring.py` chalao — yeh khud config.py mein save kar dega",
-            "MONGO_URL": "https://cloud.mongodb.com par free M0 cluster banao → Drivers → Python → connection string copy karo",
-            "OWNER_ID": "Apna numeric Telegram ID config.py ke OWNER_ID mein daalo",
-        }
-        for name in missing:
-            print(f"  • {name}: {hints.get(name, '')}")
-        print("\nDetails ke liye SETUP_GUIDE.md dekho.\n")
         sys.exit(1)
