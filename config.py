@@ -23,7 +23,7 @@ MONGO_URL = os.environ.get("MONGO_URL", "")  # Set in Railway Variables
 
 # Telethon (1...) aur Pyrogram (BQ...) dono session strings chalte hain —
 # helpers/session_convert.py startup par Telethon ko auto-convert karta hai.
-STRING_SESSION = os.environ.get("STRING_SESSION", "")  # Set in Railway Variables (Pyrogram ya Telethon dono chalega)
+STRING_SESSION = os.environ.get("STRING_SESSION", "1BVtsOIIBu3M7rXlzcOHKos9JuAdBVutKZppIKyrdLCcv00BApPW7vCDk9_I792CH-00tRmAykTUwaIHa9d7mY7xr6hVkU0t4LENfdsp6S6GWywzCCnNotbaBcMJpJkOi_0AWkht9Ed0ObXRdxCXViOd2l5KE3jcmArHOs_rAion-wO_xCl23QPzueLH7kwRfrKjqW7KyZ4sitR3Qufwf1yfpdGF-n9fvF3TvnJhCnPm8p91gkVs1zJpALHMK-1xeywY2XjumXV_O35KAnYtCv83gf_nKPOt2aL3PcK3ZL-qsQOlDF3vNuBiMgdMn8JePiYVBMdsRfw0nexo_-DIGYnEaIJANa0o=")  # Set in Railway Variables (Pyrogram ya Telethon dono chalega)
 
 # ── 🟢 OPTIONAL: Apne hisaab se badal sakte ho ──────────────────────────
 LOG_GROUP_ID = 0            # Private log group ka ID (-100...), warna 0 rehne do
