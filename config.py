@@ -14,18 +14,17 @@ if os.path.exists("Config.env"):
 # ╚══════════════════════════════════════════════════════════════════════╝
 
 API_ID = 27927621
-API_HASH = os.environ.get("API_HASH", "215cf515816dd24024bc85b4873afac3")  # Set in Railway Variables (repo public hone par secret mat rakho)
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "9215188472:AAFVlt9KHGHyXmRfpQEr3no8321A4a9m664")  # Set in Railway Variables
+API_HASH = os.environ.get("API_HASH", """215cf515816dd24024bc85b4873afac3""").strip()  # Set in Railway Variables (repo public hone par secret mat rakho)
+BOT_TOKEN = os.environ.get("BOT_TOKEN", """9215188472:AAFVlt9KHGHyXmRfpQEr3no8321A4a9m664""").strip()  # Set in Railway Variables
 OWNER_ID = 8954471152
 OWNER_NAME = "Botastra"
 OWNER_USERNAME = "@Botastra"
 
-MONGO_URL = os.environ.get("MONGO_URL", "mongodb+srv://wpmandi:kankan28@cluster0.eiuktwp.mongodb.net/")  # Set in Railway Variables
+MONGO_URL = os.environ.get("MONGO_URL", """mongodb+srv://wpmandi:kankan28@cluster0.eiuktwp.mongodb.net/""").strip()  # Set in Railway Variables
 
 # Telethon (1...) aur Pyrogram (BQ...) dono session strings chalte hain —
 # helpers/session_convert.py startup par Telethon ko auto-convert karta hai.
-STRING_SESSION = os.environ.get("STRING_SESSION", "1BVtsOIIBu47uhhuktjWTDX6-Glgr7h17x7Xq_5PAs9DROA0LdkF8PgO56HcDWpeUQrtj8TmT5RkjFMh7gO4rgZNXwJnb5z4IV2G9nlt7LS72ptfTTnIo7LRKvExKHPz13R245YL1I0JcmXsEsI_334ooh535bWQOYZr1-ApEwhCPV0fHfjxLdPQLF2aWr7h-OVzjCoUgYVkVjH_rhYVi28ILwRlNk9aGBToVXo9BQ2p7kM-Hx4bxH96X95-9KKd0G_f4NUuOHxzntVQwA5cWuqtJx0SOYn0sVNvsb1tzDSqqtOL9FSx9UqV86kRQBOC92NwW8Pr5ivaF9jxCX3TDgJL7AhfIq2o=
-")  # Set in Railway Variables (Pyrogram ya Telethon dono chalega)
+STRING_SESSION = os.environ.get("STRING_SESSION", """1BVtsOIIBu47uhhuktjWTDX6-Glgr7h17x7Xq_5PAs9DROA0LdkF8PgO56HcDWpeUQrtj8TmT5RkjFMh7gO4rgZNXwJnb5z4IV2G9nlt7LS72ptfTTnIo7LRKvExKHPz13R245YL1I0JcmXsEsI_334ooh535bWQOYZr1-ApEwhCPV0fHfjxLdPQLF2aWr7h-OVzjCoUgYVkVjH_rhYVi28ILwRlNk9aGBToVXo9BQ2p7kM-Hx4bxH96X95-9KKd0G_f4NUuOHxzntVQwA5cWuqtJx0SOYn0sVNvsb1tzDSqqtOL9FSx9UqV86kRQBOC92NwW8Pr5ivaF9jxCX3TDgJL7AhfIq2o=""").strip()  # Set in Railway Variables (Pyrogram ya Telethon dono chalega)
 
 # ── 🟢 OPTIONAL: Apne hisaab se badal sakte ho ──────────────────────────
 LOG_GROUP_ID = 0            # Private log group ka ID (-100...), warna 0 rehne do
