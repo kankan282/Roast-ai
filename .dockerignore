@@ -2,6 +2,7 @@
 !requirements.txt
 !main.py
 !config.py
+!genstring.py
 !VERSION
 !core/
 !core/**

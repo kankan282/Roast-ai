@@ -1,6 +1,7 @@
 """SANA X MUSIC — hardcoded configuration with optional environment overrides."""
 import os
 import sys
+from urllib.parse import quote
 import dotenv
 from helpers.version import BOT_NAME, STYLED_NAME
 
@@ -19,7 +20,7 @@ OWNER_ID = 8954471152
 OWNER_NAME = "Botastra"
 OWNER_USERNAME = "@Botastra"
 
-MONGO_URL = os.environ.get("MONGO_URL", "mongodb+srv://wpmandi:<kankan28>@cluster0.eiuktwp.mongodb.net/")  # Set in Railway Variables
+MONGO_URL = os.environ.get("MONGO_URL", "mongodb+srv://wpmandi:kankan28@cluster0.eiuktwp.mongodb.net/")  # Set in Railway Variables
 
 # Telethon (1...) aur Pyrogram (BQ...) dono session strings chalte hain —
 # helpers/session_convert.py startup par Telethon ko auto-convert karta hai.
@@ -39,12 +40,31 @@ def _int(value, default=0):
         return default
 
 
+def _normalize_mongo_url(raw: str) -> str:
+    """Clean common MongoDB Atlas copy-paste mistakes (e.g. `:<password>@` angle brackets or unescaped chars)."""
+    url = (raw or "").strip()
+    if "://" not in url or "@" not in url:
+        return url
+    scheme, rest = url.split("://", 1)
+    userinfo, hostpart = rest.rsplit("@", 1)
+    if ":" not in userinfo:
+        return url
+    user, password = userinfo.split(":", 1)
+    if len(password) >= 2 and password.startswith("<") and password.endswith(">"):
+        password = password[1:-1]
+    if "%" not in password:
+        password = quote(password, safe="")
+    if "%" not in user:
+        user = quote(user, safe="")
+    return f"{scheme}://{user}:{password}@{hostpart}"
+
+
 class Config:
     API_ID = _int(os.getenv("API_ID"), 0) or _int(API_ID, 0)
-    API_HASH = os.getenv("API_HASH") or API_HASH
-    BOT_TOKEN = os.getenv("BOT_TOKEN") or BOT_TOKEN
-    STRING_SESSION = os.getenv("STRING_SESSION") or STRING_SESSION
-    MONGO_URL = os.getenv("MONGO_URL") or MONGO_URL
+    API_HASH = (os.getenv("API_HASH") or API_HASH or "").strip()
+    BOT_TOKEN = (os.getenv("BOT_TOKEN") or BOT_TOKEN or "").strip()
+    STRING_SESSION = (os.getenv("STRING_SESSION") or STRING_SESSION or "").strip()
+    MONGO_URL = _normalize_mongo_url(os.getenv("MONGO_URL") or MONGO_URL)
     OWNER_ID = _int(os.getenv("OWNER_ID"), 0) or _int(OWNER_ID, 8954471152)
     LOG_GROUP_ID = _int(os.getenv("LOG_GROUP_ID"), 0) or _int(LOG_GROUP_ID, 0)
 
