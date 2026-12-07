@@ -38,8 +38,13 @@ class SessionConvertTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await storage.auth_key(), key)
 
     def test_pyrogram_and_empty_pass_through(self):
-        self.assertEqual(normalize_session_string("BQExistingPyrogram", 1), "BQExistingPyrogram")
+        valid_pyro = base64.urlsafe_b64encode(
+            struct.pack(">BI?256sQ?", 5, 27927621, False, b"\x42" * 256, 1, False)
+        ).decode().rstrip("=")
+        self.assertEqual(normalize_session_string(f'  "{valid_pyro}"\n', 1), valid_pyro)
         self.assertEqual(normalize_session_string("", 1), "")
+        with self.assertRaises(ValueError):
+            normalize_session_string("not-a-valid-session-string", 1)
 
     def test_invalid_telethon_rejected(self):
         bad = "1" + base64.urlsafe_b64encode(b"\x09" + b"\x00" * 262).decode()

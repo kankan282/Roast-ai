@@ -1,3 +1,4 @@
+import shutil
 import tempfile
 import unittest
 import wave
@@ -5,6 +6,8 @@ from pathlib import Path
 from helpers.media import validate_audio
 from helpers.catalog import MusicError
 
+
+@unittest.skipUnless(shutil.which('ffprobe'), 'ffprobe is installed in the Docker image, not on this test runner')
 class MediaTests(unittest.IsolatedAsyncioTestCase):
     async def test_real_audio_and_duration_limit(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -1,6 +1,6 @@
 # Deploy 𝐒𝐀𝐍𝐀 ✘ 𝐌𝐔𝐒𝐈𝐂 on Railway
 
-SANA X MUSIC runs as a background worker from the **repository root**. The root `Dockerfile` installs Python 3.11, FFmpeg/FFprobe and all pinned dependencies; `railway.json` selects the Dockerfile builder with zero-downtime overlap disabled (`overlapSeconds: "0"`) so two instances never share the same Telegram session.
+SANA X MUSIC runs as a background worker from the **repository root**. The root `Dockerfile` installs Python 3.11, FFmpeg/FFprobe and all pinned dependencies; `railway.json` selects the Dockerfile builder, enforces `numReplicas: 1`, `sleepApplication: false`, and disables zero-downtime overlap (`overlapSeconds: 0`) so two instances never share the same Telegram session.
 
 > ⚠️ **This repository is currently PUBLIC.** Do NOT commit secrets to `config.py` — set them in Railway → Variables.
 

@@ -1,76 +1,125 @@
 import atexit
+import logging
 from pathlib import Path
-from pyrogram import Client
+from pyrogram import Client, errors
 from pytgcalls import PyTgCalls
 from pytgcalls.types import Call as GC, GroupCallConfig
 from config import Config
 from helpers.session_convert import normalize_session_string
 
+log = logging.getLogger(__name__)
 SESSION_STRING = normalize_session_string(Config.STRING_SESSION, Config.API_ID)
 
-class AssistantClient(Client):
-    def __init__(self):
-        super().__init__(
-            "SanaAssistant",
-            api_id=Config.API_ID,
-            api_hash=Config.API_HASH,
-            session_string=SESSION_STRING,
-            no_updates=True,
-        )
+
+class AssistantAdapter:
+    """Thin facade around the single shared Pyrogram userbot client.
+
+    Running a single MTProto client for both group auto-join and PyTgCalls voice
+    streaming prevents duplicate-session BadMsgNotification races and ensures
+    freshly joined chats are immediately cached in PyTgCalls' peer storage.
+    """
+
+    def __init__(self, userbot: Client):
+        self._client = userbot
         self.name = None
         self.username = None
         self.mention = None
         self.id = None
 
+    def _sync_identity(self, me):
+        self.name = (me.first_name or "") + (" " + me.last_name if getattr(me, "last_name", None) else "")
+        self.username = me.username
+        self.mention = me.mention
+        self.id = me.id
+
     async def start(self):
-        await super().start()
-        _m = await self.get_me()
-        self.name = _m.first_name + " " + (_m.last_name or "")
-        self.username = _m.username
-        self.mention = _m.mention
-        self.id = _m.id
+        if not self._client.is_connected:
+            await self._client.start()
+        me = self._client.me or await self._client.get_me()
+        self._sync_identity(me)
+        # Warm peer cache with recent dialogs so existing group IDs resolve immediately.
+        try:
+            async for _ in self._client.get_dialogs(limit=100):
+                pass
+        except Exception:
+            pass
+
+    async def join_chat(self, chat_id):
+        return await self._client.join_chat(chat_id)
 
     async def stop(self):
         try:
-            await super().stop()
-        except:
+            if self._client.is_connected:
+                await self._client.stop()
+        except Exception:
             pass
+
+    def __getattr__(self, item):
+        return getattr(self._client, item)
+
 
 class BotClient(Client):
     def __init__(self):
-        Path(Config.SESSION_DIR).mkdir(parents=True, exist_ok=True)
+        session_dir = Path(Config.SESSION_DIR)
+        try:
+            session_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            session_dir = Path(".")
+        self._session_dir = session_dir
+        self.name_display = None
+        self.username = None
+        self.mention = None
+        self.id = None
         super().__init__(
             "SanaXMusicBot",
             api_id=Config.API_ID,
             api_hash=Config.API_HASH,
             bot_token=Config.BOT_TOKEN,
-            workdir=Config.SESSION_DIR,
-            plugins=dict(root="plugins")
+            workdir=str(session_dir),
+            plugins=dict(root="plugins"),
         )
 
+    def _purge_session_files(self):
+        for suffix in (".session", ".session-journal", ".session-shm", ".session-wal"):
+            try:
+                (self._session_dir / f"{self.name}{suffix}").unlink(missing_ok=True)
+            except OSError:
+                pass
+
     async def start(self):
-        await super().start()
-        _m = await self.get_me()
-        self.name = _m.first_name + " " + (_m.last_name or "")
+        try:
+            await super().start()
+        except (errors.AuthKeyUnregistered, errors.AuthKeyDuplicated, errors.SessionRevoked, errors.UserDeactivated):
+            log.warning("Cached bot session in %s expired or became invalid; recreating fresh bot session…", self._session_dir)
+            try:
+                await super().stop()
+            except Exception:
+                pass
+            self._purge_session_files()
+            from pyrogram.storage.file_storage import FileStorage
+            self.storage = FileStorage(self.name, self._session_dir)
+            self.is_connected = None
+            self.is_initialized = None
+            await super().start()
+
+        _m = self.me or await self.get_me()
+        self.name_display = _m.first_name + (" " + _m.last_name if _m.last_name else "")
         self.username = _m.username
         self.mention = _m.mention
         self.id = _m.id
 
     async def stop(self):
         try:
-            await super().stop()
-        except:
+            if self.is_connected:
+                await super().stop()
+        except Exception:
             pass
 
+
 class VoiceClient:
-    def __init__(self):
-        self.userbot = Client(
-            "SanaVoicePlayer",
-            api_id=Config.API_ID,
-            api_hash=Config.API_HASH,
-            session_string=SESSION_STRING,
-            no_updates=False,
-        )
+    def __init__(self, userbot: Client):
+        # Must be a direct pyrogram.Client instance so PyTgCalls recognizes its package_name ('pyrogram').
+        self.userbot = userbot
         self.vcbot = PyTgCalls(self.userbot, cache_duration=100)
         self.call_config = GroupCallConfig(auto_start=False)
         self.is_started = False
@@ -94,7 +143,7 @@ class VoiceClient:
                 return "idle"
             else:
                 return "unknown"
-        except:
+        except Exception:
             return "nothing"
 
     async def join_vc(self, _cid, _st=None):
@@ -114,13 +163,13 @@ class VoiceClient:
     async def mute_stream(self, _cid):
         try:
             return await self.vcbot.mute(_cid)
-        except:
+        except Exception:
             return
 
     async def unmute_stream(self, _cid):
         try:
             return await self.vcbot.unmute(_cid)
-        except:
+        except Exception:
             return
 
     async def start(self):
@@ -130,7 +179,10 @@ class VoiceClient:
 
     def release_native(self):
         # Release native worker threads before Python tears down its runtime.
-        self.vcbot.executor.shutdown(wait=False)
+        try:
+            self.vcbot.executor.shutdown(wait=False)
+        except Exception:
+            pass
         self.vcbot._binding = None
 
     async def stop(self):
@@ -148,6 +200,14 @@ class VoiceClient:
         self.release_native()
 
 
-assistant = AssistantClient()
+_shared_userbot = Client(
+    "SanaAssistant",
+    api_id=Config.API_ID,
+    api_hash=Config.API_HASH,
+    session_string=SESSION_STRING,
+    in_memory=True,
+    no_updates=False,
+)
+assistant = AssistantAdapter(_shared_userbot)
 bot = BotClient()
-voice = VoiceClient()
+voice = VoiceClient(_shared_userbot)

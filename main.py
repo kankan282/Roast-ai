@@ -7,6 +7,7 @@ from pyrogram import idle
 from config import Config
 from core.clients import bot, assistant, voice
 from core.decorators import register_voice_handlers
+from database.client import ping_database
 from helpers.api import close_catalog
 from helpers.terminal import banner, configure_logging
 from helpers.artwork import close_artwork
@@ -43,6 +44,11 @@ async def run_bot():
         raise RuntimeError('FFmpeg and FFprobe are required before starting the bot.')
     for directory in ('cache', 'downloads', 'sana_cache'):
         os.makedirs(directory, exist_ok=True)
+    try:
+        await ping_database()
+        log.info('MongoDB connected · %s', Config.DB_NAME)
+    except Exception as exc:
+        log.warning('MongoDB unreachable (%s); bot will still run without persistent stats', type(exc).__name__)
     bot_started = assistant_started = False
     try:
         log.info('Connecting Telegram bot…')

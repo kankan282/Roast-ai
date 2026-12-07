@@ -33,16 +33,24 @@ SUPPORT_CHANNEL = ""        # e.g. "https://t.me/YourChannel" (khali = button hi
 DB_NAME = "SanaXMusic"      # MongoDB database name
 
 
+def _clean(value) -> str:
+    """Strip surrounding whitespace and accidental wrapping quotes from env/config strings."""
+    text = str(value or "").strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in ("'", '"'):
+        text = text[1:-1].strip()
+    return text
+
+
 def _int(value, default=0):
     try:
-        return int(str(value).strip())
+        return int(_clean(value))
     except (TypeError, ValueError):
         return default
 
 
 def _normalize_mongo_url(raw: str) -> str:
     """Clean common MongoDB Atlas copy-paste mistakes (e.g. `:<password>@` angle brackets or unescaped chars)."""
-    url = (raw or "").strip()
+    url = _clean(raw)
     if "://" not in url or "@" not in url:
         return url
     scheme, rest = url.split("://", 1)
@@ -61,27 +69,27 @@ def _normalize_mongo_url(raw: str) -> str:
 
 class Config:
     API_ID = _int(os.getenv("API_ID"), 0) or _int(API_ID, 0)
-    API_HASH = (os.getenv("API_HASH") or API_HASH or "").strip()
-    BOT_TOKEN = (os.getenv("BOT_TOKEN") or BOT_TOKEN or "").strip()
-    STRING_SESSION = (os.getenv("STRING_SESSION") or STRING_SESSION or "").strip()
+    API_HASH = _clean(os.getenv("API_HASH") or API_HASH)
+    BOT_TOKEN = _clean(os.getenv("BOT_TOKEN") or BOT_TOKEN)
+    STRING_SESSION = "".join(_clean(os.getenv("STRING_SESSION") or STRING_SESSION).split())
     MONGO_URL = _normalize_mongo_url(os.getenv("MONGO_URL") or MONGO_URL)
     OWNER_ID = _int(os.getenv("OWNER_ID"), 0) or _int(OWNER_ID, 8954471152)
     LOG_GROUP_ID = _int(os.getenv("LOG_GROUP_ID"), 0) or _int(LOG_GROUP_ID, 0)
 
-    SESSION_DIR = os.getenv("SESSION_DIR", ".")
+    SESSION_DIR = _clean(os.getenv("SESSION_DIR") or ".") or "."
     MUSIC_QUALITY = _int(os.getenv("MUSIC_QUALITY"), 320)
     MAX_DOWNLOAD_MB = max(1, _int(os.getenv("MAX_DOWNLOAD_MB"), 40))
     MAX_TRACK_MINUTES = max(1, _int(os.getenv("MAX_TRACK_MINUTES"), 30))
     MAX_QUEUE_SIZE = max(1, _int(os.getenv("MAX_QUEUE_SIZE"), 50))
 
-    SUPPORT_GROUP = os.getenv("SUPPORT_GROUP", SUPPORT_GROUP).strip()
-    SUPPORT_CHANNEL = os.getenv("SUPPORT_CHANNEL", SUPPORT_CHANNEL).strip()
-    OWNER_NAME = os.getenv("OWNER_NAME", OWNER_NAME).strip() or "Boss"
-    OWNER_USERNAME = os.getenv("OWNER_USERNAME", OWNER_USERNAME).strip()
-    DB_NAME = os.getenv("DB_NAME", DB_NAME).strip() or "SanaXMusic"
+    SUPPORT_GROUP = _clean(os.getenv("SUPPORT_GROUP", SUPPORT_GROUP))
+    SUPPORT_CHANNEL = _clean(os.getenv("SUPPORT_CHANNEL", SUPPORT_CHANNEL))
+    OWNER_NAME = _clean(os.getenv("OWNER_NAME", OWNER_NAME)) or "Boss"
+    OWNER_USERNAME = _clean(os.getenv("OWNER_USERNAME", OWNER_USERNAME))
+    DB_NAME = _clean(os.getenv("DB_NAME", DB_NAME)) or "SanaXMusic"
 
     if MUSIC_QUALITY not in (96, 160, 320):
-        raise ValueError("MUSIC_QUALITY must be 96, 160, or 320")
+        MUSIC_QUALITY = 320
 
     @classmethod
     def missing_required(cls):
@@ -94,5 +102,5 @@ class Config:
         if not missing:
             return
         print(f"\n{STYLED_NAME} ({BOT_NAME}) — Configuration Incomplete!\n")
-        print("Ye values config.py mein missing hain: " + ", ".join(missing) + "\n")
+        print("Ye values config.py / Railway Variables mein missing hain: " + ", ".join(missing) + "\n")
         sys.exit(1)
